@@ -7,7 +7,9 @@ matrix_lookup_rows <- function(phrase, terms, synonyms, lookup_index = NULL) {
   if (is.na(key)) {
     return(tibble::tibble())
   }
-  if (is.null(lookup_index)) lookup_index <- build_matrix_lookup_index(synonyms)
+  if (is.null(lookup_index)) {
+    lookup_index <- build_matrix_lookup_index(synonyms)
+  }
   positions <- lookup_index[[key]] %||% integer()
   syn <- synonyms[positions, , drop = FALSE]
   if ("active" %in% names(syn)) {
@@ -15,7 +17,9 @@ matrix_lookup_rows <- function(phrase, terms, synonyms, lookup_index = NULL) {
   }
   curated <- syn$source == "amosharmonizer"
   curated[is.na(curated)] <- FALSE
-  if (any(curated)) syn <- syn[curated, , drop = FALSE]
+  if (any(curated)) {
+    syn <- syn[curated, , drop = FALSE]
+  }
 
   identity_ids <- terms$term_id[normalize_text(terms$preferred_label) == key]
   if (nrow(syn) == 0L && length(identity_ids)) {
@@ -28,7 +32,9 @@ matrix_lookup_rows <- function(phrase, terms, synonyms, lookup_index = NULL) {
       active = TRUE
     )
   }
-  if (nrow(syn) == 0L) return(syn)
+  if (nrow(syn) == 0L) {
+    return(syn)
+  }
   syn <- dplyr::distinct(syn, term_id, .keep_all = TRUE)
   term_match <- match(syn$term_id, terms$term_id)
   for (column in setdiff(names(terms), "term_id")) {
@@ -44,11 +50,17 @@ matrix_lookup_rows <- function(phrase, terms, synonyms, lookup_index = NULL) {
 
 empty_matrix_result <- function() {
   tibble::tibble(
-    input_id = integer(), raw_value = character(), term_id = character(),
-    preferred_label = character(), physical_phase = character(),
-    is_water_based = logical(), concert_unit_route = character(),
-    match_type = character(), assertion_mode = character(),
-    confidence_tier = character(), status = character()
+    input_id = integer(),
+    raw_value = character(),
+    term_id = character(),
+    preferred_label = character(),
+    physical_phase = character(),
+    is_water_based = logical(),
+    concert_unit_route = character(),
+    match_type = character(),
+    assertion_mode = character(),
+    confidence_tier = character(),
+    status = character()
   )
 }
 
@@ -63,7 +75,9 @@ empty_matrix_result <- function() {
 #' @return A long-form tibble.
 #' @export
 harmonize_matrix <- function(x) {
-  if (length(x) == 0L) return(empty_matrix_result())
+  if (length(x) == 0L) {
+    return(empty_matrix_result())
+  }
   terms <- read_release_table("matrix_terms")
   synonyms <- read_release_table("matrix_synonyms")
   lookup_index <- build_matrix_lookup_index(synonyms)
@@ -73,10 +87,17 @@ harmonize_matrix <- function(x) {
     parsed <- parse_matrix_phrases(x[[i]])
     if (nrow(parsed) == 0L) {
       rows[[i]] <- tibble::tibble(
-        input_id = as.integer(i), raw_value = as.character(x[[i]]), term_id = NA_character_,
-        preferred_label = NA_character_, physical_phase = NA_character_,
-        is_water_based = NA, concert_unit_route = NA_character_, match_type = NA_character_,
-        assertion_mode = NA_character_, confidence_tier = "unresolved", status = "unresolved"
+        input_id = as.integer(i),
+        raw_value = as.character(x[[i]]),
+        term_id = NA_character_,
+        preferred_label = NA_character_,
+        physical_phase = NA_character_,
+        is_water_based = NA,
+        concert_unit_route = NA_character_,
+        match_type = NA_character_,
+        assertion_mode = NA_character_,
+        confidence_tier = "unresolved",
+        status = "unresolved"
       )
       next
     }
@@ -85,10 +106,14 @@ harmonize_matrix <- function(x) {
       matched <- matrix_lookup_rows(phrase, terms, synonyms, lookup_index)
       if (nrow(matched) == 0L) {
         return(tibble::tibble(
-          term_id = NA_character_, preferred_label = NA_character_,
-          dominant_physical_phase = NA_character_, is_water_based = NA,
-          concert_unit_route = NA_character_, synonym_type = NA_character_,
-          source = NA_character_, status = "unresolved"
+          term_id = NA_character_,
+          preferred_label = NA_character_,
+          dominant_physical_phase = NA_character_,
+          is_water_based = NA,
+          concert_unit_route = NA_character_,
+          synonym_type = NA_character_,
+          source = NA_character_,
+          status = "unresolved"
         ))
       }
       matched$status <- if (nrow(matched) == 1L) "matched" else "ambiguous"

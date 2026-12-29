@@ -7,7 +7,7 @@ test_that("matrix descendants resolve labels and retain method provenance", {
   expect_true(all(startsWith(by_label$path_labels, "food")))
 
   with_methods <- matrix_descendants("tissue", observed_only = TRUE, include_methods = TRUE)
-  expect_true(all(!is.na(with_methods$amos_method_id)))
+  expect_true(!anyNA(with_methods$amos_method_id))
   expect_true(all(c("matrix_raw", "evidence_source", "method_title") %in% names(with_methods)))
   expect_error(matrix_descendants("not a published matrix"), "Unknown term")
 })
@@ -18,13 +18,17 @@ test_that("published roots expose screenable matrix and analytical branches", {
   expect_equal(matrix_root$observed_terms, length(unique(amos_matrix_assertions()$term_id)))
 
   analytical_root <- analytical_roots()
-  expect_true(all(c("spectroscopy", "detection method", "separation method") %in%
-    analytical_root$preferred_label))
+  expect_true(all(
+    c("spectroscopy", "detection method", "separation method") %in%
+      analytical_root$preferred_label
+  ))
   expect_true(all(analytical_root$observed_terms > 0L))
 
   matrix_branches <- matrix_children("analytical matrix")
-  expect_true(all(c("environmental material", "body-derived material") %in%
-    matrix_branches$preferred_label))
+  expect_true(all(
+    c("environmental material", "body-derived material") %in%
+      matrix_branches$preferred_label
+  ))
   expect_true(all(matrix_branches$observed_terms > 0L))
 
   spectroscopy <- analytical_children("spectroscopy")
@@ -33,9 +37,11 @@ test_that("published roots expose screenable matrix and analytical branches", {
   separation <- analytical_descendants("separation method", observed_only = TRUE)
   expect_true(all(separation$term_id %in% amos_analytical_assertions()$term_id))
   with_methods <- analytical_descendants(
-    "detection method", observed_only = TRUE, include_methods = TRUE
+    "detection method",
+    observed_only = TRUE,
+    include_methods = TRUE
   )
-  expect_true(all(!is.na(with_methods$amos_method_id)))
+  expect_true(!anyNA(with_methods$amos_method_id))
   expect_true("raw_value" %in% names(with_methods))
 })
 

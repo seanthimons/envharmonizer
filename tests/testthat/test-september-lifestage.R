@@ -41,12 +41,10 @@ test_that('September applicability preserves June and strict release matching', 
   }
   ecotox <- release_metadata()$ecotox
   expect_true(all(
-    actual$lifestage_artifact_version ==
-      ecotox$additional_releases[[september]]$artifact_version
+    actual$lifestage_artifact_version == ecotox$additional_releases[[september]]$artifact_version
   ))
   expect_true(all(
-    harmonize_lifestage(input, june)$lifestage_artifact_version ==
-      ecotox$artifact_version
+    harmonize_lifestage(input, june)$lifestage_artifact_version == ecotox$artifact_version
   ))
   expect_error(harmonize_lifestage(input, 'ecotox_ascii_12_15_2026.zip'), 'mismatch')
   expect_error(lifestage_review('latest'), 'mismatch')

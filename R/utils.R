@@ -15,22 +15,30 @@ normalize_text <- function(x) {
 }
 
 split_top_level <- function(x) {
-  if (length(x) == 0L || is.na(x) || !nzchar(trimws(x))) return(character())
+  if (length(x) == 0L || is.na(x) || !nzchar(trimws(x))) {
+    return(character())
+  }
   chars <- strsplit(as.character(x), "", fixed = TRUE)[[1]]
   depth <- 0L
   current <- character()
   output <- character()
   flush <- function() {
     value <- trimws(paste(current, collapse = ""))
-    if (nzchar(value)) output <<- c(output, value)
+    if (nzchar(value)) {
+      output <<- c(output, value)
+    }
     current <<- character()
   }
 
   i <- 1L
   while (i <= length(chars)) {
     char <- chars[[i]]
-    if (char == "(") depth <- depth + 1L
-    if (char == ")") depth <- max(0L, depth - 1L)
+    if (char == "(") {
+      depth <- depth + 1L
+    }
+    if (char == ")") {
+      depth <- max(0L, depth - 1L)
+    }
     if (depth == 0L && char %in% c(",", ";", "/")) {
       flush()
       i <- i + 1L
@@ -67,11 +75,21 @@ expand_parenthetical_matrix <- function(segment) {
   normalized_contents <- normalize_text(contents)
 
   water_values <- c(
-    drinking = "drinking water", ground = "groundwater", groundwater = "groundwater",
-    surface = "surface water", waste = "wastewater", wastewater = "wastewater",
-    fresh = "freshwater", freshwater = "freshwater", marine = "marine water",
-    sea = "marine water", salt = "marine water", tap = "tap water",
-    distilled = "distilled water", deionized = "deionized water", deionised = "deionized water"
+    drinking = "drinking water",
+    ground = "groundwater",
+    groundwater = "groundwater",
+    surface = "surface water",
+    waste = "wastewater",
+    wastewater = "wastewater",
+    fresh = "freshwater",
+    freshwater = "freshwater",
+    marine = "marine water",
+    sea = "marine water",
+    salt = "marine water",
+    tap = "tap water",
+    distilled = "distilled water",
+    deionized = "deionized water",
+    deionised = "deionized water"
   )
   sediment_values <- c(fresh = "freshwater sediment", freshwater = "freshwater sediment", marine = "marine sediment")
   expansion <- if (identical(base, "water") && all(normalized_contents %in% names(water_values))) {
@@ -108,7 +126,9 @@ descendant_ids <- function(root_id, edges) {
   repeat {
     children <- unique(edges$child_id[edges$parent_id %in% selected])
     expanded <- unique(c(selected, children))
-    if (length(expanded) == length(selected)) break
+    if (length(expanded) == length(selected)) {
+      break
+    }
     selected <- expanded
   }
   selected

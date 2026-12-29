@@ -28,8 +28,10 @@ local_lifestage_v2 <- function(env = parent.frame()) {
   read <- read_release_table
   testthat::local_mocked_bindings(
     read_release_table = function(name) {
-      if (name == 'lifestage_species_groups' &&
-        !file.exists(file.path(find_release_dir(), 'lifestage_species_groups.rds'))) {
+      if (
+        name == 'lifestage_species_groups' &&
+          !file.exists(file.path(find_release_dir(), 'lifestage_species_groups.rds'))
+      ) {
         return(tibble::tibble(
           species_number = c('1', '2', '3'),
           eco_group = c('Fish', 'Birds', 'Unknown')
