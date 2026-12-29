@@ -24,8 +24,7 @@ test_that('the embedded manifest records independent version fields', {
   expect_match(metadata$package_version, semver)
   expect_match(metadata$min_package_version, semver)
   expect_true(
-    numeric_version(metadata$min_package_version) <=
-      numeric_version(metadata$package_version)
+    numeric_version(metadata$min_package_version) <= numeric_version(metadata$package_version)
   )
 })
 

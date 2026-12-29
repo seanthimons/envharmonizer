@@ -88,8 +88,12 @@ matrix_children <- function(x, observed_only = TRUE) {
 #' @export
 matrix_descendants <- function(x, observed_only = FALSE, include_methods = FALSE) {
   hierarchy_descendants(
-    x, matrix_terms(), matrix_edges(), amos_matrix_assertions(),
-    observed_only, include_methods
+    x,
+    matrix_terms(),
+    matrix_edges(),
+    amos_matrix_assertions(),
+    observed_only,
+    include_methods
   )
 }
 
@@ -136,7 +140,10 @@ hierarchy_descendants <- function(x, terms, edges, assertions, observed_only, in
   if (include_methods) {
     methods <- amos_methods()[, c("amos_method_id", "method_number", "method_title", "source_link")]
     result <- dplyr::left_join(
-      result, assertions, by = "term_id", suffix = c("_term", "_assertion")
+      result,
+      assertions,
+      by = "term_id",
+      suffix = c("_term", "_assertion")
     )
     result <- dplyr::left_join(result, methods, by = "amos_method_id")
   }
@@ -149,15 +156,24 @@ hierarchy_roots <- function(terms, edges, assertions, observed_only) {
   roots <- setdiff(terms$term_id, edges$child_id)
   result <- hierarchy_summary(roots, terms, edges, assertions)
   covered <- attr(result, "covered")
-  dominated <- vapply(seq_along(roots), function(i) {
-    any(vapply(seq_along(roots), function(j) {
-      i != j && length(covered[[j]]) > length(covered[[i]]) &&
-        all(covered[[i]] %in% covered[[j]])
-    }, logical(1)))
-  }, logical(1))
+  dominated <- vapply(
+    seq_along(roots),
+    function(i) {
+      any(vapply(
+        seq_along(roots),
+        function(j) {
+          i != j && length(covered[[j]]) > length(covered[[i]]) && all(covered[[i]] %in% covered[[j]])
+        },
+        logical(1)
+      ))
+    },
+    logical(1)
+  )
   result <- result[!dominated, , drop = FALSE]
   attr(result, "covered") <- NULL
-  if (observed_only) result <- result[result$observed_terms > 0L, , drop = FALSE]
+  if (observed_only) {
+    result <- result[result$observed_terms > 0L, , drop = FALSE]
+  }
   result[order(-result$method_count, result$preferred_label), , drop = FALSE]
 }
 
@@ -166,7 +182,9 @@ hierarchy_children <- function(x, terms, edges, assertions, observed_only) {
   children <- unique(edges$child_id[edges$parent_id == parent])
   result <- hierarchy_summary(children, terms, edges, assertions)
   attr(result, "covered") <- NULL
-  if (observed_only) result <- result[result$observed_terms > 0L, , drop = FALSE]
+  if (observed_only) {
+    result <- result[result$observed_terms > 0L, , drop = FALSE]
+  }
   result$parent_id <- parent
   result$parent_label <- terms$preferred_label[match(parent, terms$term_id)]
   result <- result[, c("parent_id", "parent_label", setdiff(names(result), c("parent_id", "parent_label")))]
@@ -178,9 +196,13 @@ hierarchy_summary <- function(ids, terms, edges, assertions) {
   used <- unique(assertions$term_id)
   covered <- lapply(descendants, intersect, y = used)
   observed_terms <- lengths(covered)
-  method_count <- vapply(descendants, function(ids) {
-    length(unique(assertions$amos_method_id[assertions$term_id %in% ids]))
-  }, integer(1))
+  method_count <- vapply(
+    descendants,
+    function(ids) {
+      length(unique(assertions$amos_method_id[assertions$term_id %in% ids]))
+    },
+    integer(1)
+  )
   result <- terms[match(ids, terms$term_id), , drop = FALSE]
   result$observed_terms <- observed_terms
   result$method_count <- method_count
@@ -219,7 +241,10 @@ analytical_edges <- function() {
 #' @export
 analytical_roots <- function(observed_only = TRUE) {
   hierarchy_roots(
-    analytical_terms(), analytical_edges(), amos_analytical_assertions(), observed_only
+    analytical_terms(),
+    analytical_edges(),
+    amos_analytical_assertions(),
+    observed_only
   )
 }
 
@@ -227,7 +252,11 @@ analytical_roots <- function(observed_only = TRUE) {
 #' @export
 analytical_children <- function(x, observed_only = TRUE) {
   hierarchy_children(
-    x, analytical_terms(), analytical_edges(), amos_analytical_assertions(), observed_only
+    x,
+    analytical_terms(),
+    analytical_edges(),
+    amos_analytical_assertions(),
+    observed_only
   )
 }
 
@@ -235,8 +264,12 @@ analytical_children <- function(x, observed_only = TRUE) {
 #' @export
 analytical_descendants <- function(x, observed_only = FALSE, include_methods = FALSE) {
   hierarchy_descendants(
-    x, analytical_terms(), analytical_edges(), amos_analytical_assertions(),
-    observed_only, include_methods
+    x,
+    analytical_terms(),
+    analytical_edges(),
+    amos_analytical_assertions(),
+    observed_only,
+    include_methods
   )
 }
 
@@ -264,16 +297,18 @@ check_release_schema <- function(manifest, supported = SUPPORTED_SCHEMA_VERSION)
   schema <- manifest$schema_version
   # Data built before `schema_version` existed is schema 1. A JSON null reads
   # as absent and is treated the same way.
-  if (is.null(schema)) return(invisible(manifest))
-  if (!is.numeric(schema) || length(schema) != 1L || is.na(schema) ||
-        schema != trunc(schema) || schema < 1) {
+  if (is.null(schema)) {
+    return(invisible(manifest))
+  }
+  if (!is.numeric(schema) || length(schema) != 1L || is.na(schema) || schema != trunc(schema) || schema < 1) {
     stop("Release manifest has an invalid `schema_version`.", call. = FALSE)
   }
   if (schema > supported) {
     stop(
       sprintf(
         "Release data uses schema version %d but this envharmonizer reads up to %d. Install a newer envharmonizer.",
-        as.integer(schema), as.integer(supported)
+        as.integer(schema),
+        as.integer(supported)
       ),
       call. = FALSE
     )

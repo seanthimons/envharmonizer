@@ -11,16 +11,22 @@
 
 main <- function() {
   args <- commandArgs(trailingOnly = TRUE)
-  if (!length(args) %in% 1:2) stop('Usage: sync-tables.R <extracted-rds-bundle-dir> [expected-data-version]', call. = FALSE)
+  if (!length(args) %in% 1:2) {
+    stop('Usage: sync-tables.R <extracted-rds-bundle-dir> [expected-data-version]', call. = FALSE)
+  }
   bundle <- args[[1L]]
   target <- file.path('inst', 'extdata', 'release')
   if (!file.exists('DESCRIPTION') || !dir.exists(target)) {
     stop('Run from the package root.', call. = FALSE)
   }
-  if (!is.function(tools::sha256sum)) stop('Needs R >= 4.5 for tools::sha256sum.', call. = FALSE)
+  if (!is.function(tools::sha256sum)) {
+    stop('Needs R >= 4.5 for tools::sha256sum.', call. = FALSE)
+  }
 
   manifest_path <- file.path(bundle, 'release-manifest.json')
-  if (!file.exists(manifest_path)) stop('No release-manifest.json in ', bundle, call. = FALSE)
+  if (!file.exists(manifest_path)) {
+    stop('No release-manifest.json in ', bundle, call. = FALSE)
+  }
   manifest <- jsonlite::read_json(manifest_path, simplifyVector = FALSE)
 
   tables <- c(
@@ -29,20 +35,28 @@ main <- function() {
     names(manifest$ecotox$species_groups$table_content_sha256),
     unlist(lapply(manifest$ecotox$additional_releases, function(r) names(r$table_content_sha256)))
   )
-  if (anyDuplicated(tables)) stop('A table is listed twice in the manifest.', call. = FALSE)
+  if (anyDuplicated(tables)) {
+    stop('A table is listed twice in the manifest.', call. = FALSE)
+  }
   expected <- c(paste0(tables, '.rds'), 'release-manifest.json')
 
   sums_path <- file.path(bundle, 'SHA256SUMS')
-  if (!file.exists(sums_path)) stop('No SHA256SUMS in ', bundle, call. = FALSE)
+  if (!file.exists(sums_path)) {
+    stop('No SHA256SUMS in ', bundle, call. = FALSE)
+  }
   lines <- readLines(sums_path)
   listed <- sub('^[0-9a-f]{64}  ', '', lines)
   hashes <- sub('^([0-9a-f]{64})  .*$', '\\1', lines)
-  if (!all(grepl('^[0-9a-f]{64}  [^/]+$', lines))) stop('Malformed SHA256SUMS.', call. = FALSE)
+  if (!all(grepl('^[0-9a-f]{64}  [^/]+$', lines))) {
+    stop('Malformed SHA256SUMS.', call. = FALSE)
+  }
 
   present <- setdiff(list.files(bundle, all.files = TRUE, no.. = TRUE), 'SHA256SUMS')
   problems <- c(
     if (length(setdiff(expected, present))) paste('missing:', paste(setdiff(expected, present), collapse = ', ')),
-    if (length(setdiff(present, expected))) paste('not in manifest:', paste(setdiff(present, expected), collapse = ', ')),
+    if (length(setdiff(present, expected))) {
+      paste('not in manifest:', paste(setdiff(present, expected), collapse = ', '))
+    },
     if (!setequal(listed, expected)) 'SHA256SUMS does not list exactly the bundle files'
   )
   if (!length(problems)) {
@@ -50,17 +64,28 @@ main <- function() {
     bad <- listed[actual != hashes]
     if (length(bad)) problems <- paste('checksum mismatch:', paste(bad, collapse = ', '))
   }
-  if (length(problems)) stop('Refusing to sync:\n  ', paste(problems, collapse = '\n  '), call. = FALSE)
+  if (length(problems)) {
+    stop('Refusing to sync:\n  ', paste(problems, collapse = '\n  '), call. = FALSE)
+  }
 
   if (!is.character(manifest$data_version) || (length(args) == 2L && manifest$data_version != args[[2L]])) {
-    stop('Manifest data_version ', format(manifest$data_version), ' does not match the release ', args[2L], '.', call. = FALSE)
+    stop(
+      'Manifest data_version ',
+      format(manifest$data_version),
+      ' does not match the release ',
+      args[2L],
+      '.',
+      call. = FALSE
+    )
   }
   source('R/accessors.R', local = TRUE)
   check_release_schema(manifest)
   min_version <- manifest$min_package_version
   version <- read.dcf('DESCRIPTION', fields = 'Version')[[1L]]
-  if (!is.null(min_version) &&
-        package_version(version) < package_version(min_version)) {
+  if (
+    !is.null(min_version) &&
+      package_version(version) < package_version(min_version)
+  ) {
     stop('Data needs envharmonizer >= ', min_version, '; this is ', version, '.', call. = FALSE)
   }
 

@@ -30,8 +30,7 @@ lifestage_dictionary <- function(ecotox_release) {
       anyNA(dictionary[c('org_lifestage', 'eco_group')]) ||
       !all(dictionary$eco_group %in% ECO_GROUPS) ||
       anyDuplicated(dictionary[c('org_lifestage', 'eco_group')]) ||
-      nrow(dictionary) !=
-        length(ECO_GROUPS) * length(unique(dictionary$org_lifestage))
+      nrow(dictionary) != length(ECO_GROUPS) * length(unique(dictionary$org_lifestage))
   ) {
     stop(
       paste(
@@ -47,9 +46,22 @@ lifestage_dictionary <- function(ecotox_release) {
 # ECOTOX taxon groups of lifestage schema 2 (ComptoxR ecotox.duckdb
 # species.eco_group). Missing or other values join as 'Unknown'.
 ECO_GROUPS <- c(
-  'Insects/Spiders', 'Flowers/Trees/Shrubs/Ferns', 'Fungi', 'Algae', 'Fish',
-  'Crustaceans', 'Invertebrates', 'Worms', 'Molluscs', 'Birds', 'Mammals',
-  'Amphibians', 'Reptiles', 'Moss/Hornworts', 'Bees', 'Miscellaneous',
+  'Insects/Spiders',
+  'Flowers/Trees/Shrubs/Ferns',
+  'Fungi',
+  'Algae',
+  'Fish',
+  'Crustaceans',
+  'Invertebrates',
+  'Worms',
+  'Molluscs',
+  'Birds',
+  'Mammals',
+  'Amphibians',
+  'Reptiles',
+  'Moss/Hornworts',
+  'Bees',
+  'Miscellaneous',
   'Unknown'
 )
 
@@ -64,7 +76,8 @@ check_lifestage_schema <- function(ecotox_release) {
           'schema 2.x (one row per org_lifestage and eco_group). Joining them',
           'would mis-assign taxon-specific stages. Update the embedded data.'
         ),
-        ecotox_release, schema
+        ecotox_release,
+        schema
       ),
       call. = FALSE
     )
