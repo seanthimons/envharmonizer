@@ -8,3 +8,7 @@
 ^data-version\.txt$
 ^.*\.Rcheck$
 ^check$
+^air\.toml$
+^jarl\.toml$
+^\.pre-commit-config\.yaml$
+^\.git-blame-ignore-revs$
